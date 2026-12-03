@@ -1,0 +1,62 @@
+name: Cleanup
+
+# Janitor: leaves no history of builds behind. In a public repository a
+# workflow run's log and the artifacts attached to it are public, and a
+# Pages run's artifact is a whole copy of the site as it was built, so
+# old runs are old versions of the project left lying about. GitHub has
+# no retention setting for the run entries or the deployment records
+# themselves (the "artifact and log retention" setting only expires what
+# is inside a run). Every day this deletes every finished workflow run,
+# its own earlier runs included, and every deployment record but the
+# newest of each environment, which is the live one.
+#
+# The same file is in every rosicrucian-dev repository that runs Actions;
+# a fix to one is a fix to all of them.
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # daily, 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  deployments: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      # Each step lists every id first and deletes after: deleting while
+      # `--paginate` is still reading shifts the later pages forward, and
+      # records on them are skipped.
+
+      - name: Delete finished workflow runs
+        run: |
+          # `completed` is every finished run, whatever its conclusion; a
+          # run still queued or in progress (this one) is left alone.
+          ids=$(gh api --paginate "repos/$REPO/actions/runs?per_page=100" \
+            --jq '.workflow_runs[] | select(.status == "completed") | .id')
+          for id in $ids; do
+            gh api -X DELETE "repos/$REPO/actions/runs/$id" > /dev/null \
+              && echo "deleted run $id" || echo "failed run $id"
+          done
+
+      - name: Delete deployment records but the newest of each environment
+        run: |
+          # Sorted here rather than trusting the API's order: newest first
+          # within each environment, then every line after the first of an
+          # environment is deleted. A record must be marked inactive before
+          # GitHub allows its deletion.
+          ids=$(gh api --paginate "repos/$REPO/deployments?per_page=100" \
+            --jq '.[] | [.environment, .created_at, (.id | tostring)] | @tsv' |
+            sort -t$'\t' -k1,1 -k2,2r |
+            awk -F'\t' 'seen[$1]++ { print $3 }')
+          for id in $ids; do
+            gh api -X POST "repos/$REPO/deployments/$id/statuses" \
+              -f state=inactive > /dev/null || true
+            gh api -X DELETE "repos/$REPO/deployments/$id" > /dev/null \
+              && echo "deleted deployment $id" || echo "failed deployment $id"
+          done
