@@ -101,6 +101,9 @@ export interface BookRecord {
   rights?: string;
   /** Keep source and permission metadata without showing it on the opening page. */
   showOpeningAttribution?: boolean;
+  /** Keep the rights statement off the opening page, showing the source and
+   *  its people still (showOpeningAttribution hides all three). */
+  showOpeningRights?: boolean;
   note: string;
   /** Use paragraph gaps instead of first-line indents in the PDF. */
   printParagraphs?: "spaced";
@@ -647,7 +650,7 @@ ${body}
       ${record.showOpeningAttribution === false ? "" : `<p class="imprint">${escapeHtml(record.imprint)}${people.length ? `<br>${people.map(escapeHtml).join("<br>")}` : ""}</p>`}
       <p class="publisher">${escapeHtml(PUBLISHER)}, ${record.published ?? PUBLISHED}</p>
     </div>
-    ${record.showOpeningAttribution !== false && record.rights ? `<p class="rights">${escapeHtml(record.rights)}</p>` : ""}
+    ${record.showOpeningAttribution !== false && record.showOpeningRights !== false && record.rights ? `<p class="rights">${escapeHtml(record.rights)}</p>` : ""}
   </section>
 ${sections.join("\n")}
 </body>
