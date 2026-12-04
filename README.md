@@ -20,6 +20,7 @@ permission-published texts state their rights separately.
 | `correlation-of-sound-and-colour` | `typescript` | Case's text on the tones and the colours, with its four diagrams, from the School's typescript (undated) |
 | `master-r-communications` | `2020-clark` | *Master R: Communications*: the 49 communications of 1947–48 in Appendix II of Paul A. Clark's *Paul Foster Case: His Life and Works*, reproduced by permission |
 | `master-r-thirty-two-paths` | `2020-clark` | *Master R: Thirty-Two Paths of Wisdom*: the 1919 communication in Appendix I of Clark's book, reproduced by permission |
+| `gematria-notebooks` | `2009-compilation` | *The Gematria Notebooks of Paul Foster Case*: his notebooks as Ron Ferrare copied and enlarged them, from a typed compilation of 2009, published by permission (its `RIGHTS.md`) |
 
 The `publicDomain` field in an edition's `book.json` applies only to editions
 that are public domain. A permission-published edition uses `rights` instead;
