@@ -104,6 +104,9 @@ export interface BookRecord {
   /** Keep the rights statement off the opening page, showing the source and
    *  its people still (showOpeningAttribution hides all three). */
   showOpeningRights?: boolean;
+  /** Keep the imprint (where the text came from) off the opening page,
+   *  showing its people still. */
+  showOpeningImprint?: boolean;
   note: string;
   /** Use paragraph gaps instead of first-line indents in the PDF. */
   printParagraphs?: "spaced";
@@ -647,7 +650,7 @@ ${body}
     <p class="author">${escapeHtml(record.author)}</p>
     <div class="colophon">
       ${volume ? `<p class="imprint">Previously published as <i>${escapeHtml(volume.printedAs)}</i></p>` : ""}
-      ${record.showOpeningAttribution === false ? "" : `<p class="imprint">${escapeHtml(record.imprint)}${people.length ? `<br>${people.map(escapeHtml).join("<br>")}` : ""}</p>`}
+      ${record.showOpeningAttribution === false ? "" : openingLines(record, people)}
       <p class="publisher">${escapeHtml(PUBLISHER)}, ${record.published ?? PUBLISHED}</p>
     </div>
     ${record.showOpeningAttribution !== false && record.showOpeningRights !== false && record.rights ? `<p class="rights">${escapeHtml(record.rights)}</p>` : ""}
@@ -656,4 +659,16 @@ ${sections.join("\n")}
 </body>
 </html>`;
   return volume ? unlinkMissing(html) : html;
+}
+
+/** The title page's source block: the imprint (unless showOpeningImprint is
+ *  false) over the people, a line each; nothing when neither is shown. */
+function openingLines(record: BookRecord, people: string[]): string {
+  const lines = [
+    ...(record.showOpeningImprint === false ? [] : [record.imprint]),
+    ...people,
+  ];
+  return lines.length
+    ? `<p class="imprint">${lines.map(escapeHtml).join("<br>")}</p>`
+    : "";
 }
