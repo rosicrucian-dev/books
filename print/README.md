@@ -40,8 +40,8 @@ on a fresh page under its label), and where they are gathered in parts, a
 page for each part's title and its contents set one level down; the
 outline from the headings (part, entry, the text's own). The editors' note
 and the colophon are not printed for now, while the notes are rewritten. `build.ts`
-sets every edition both ways into `dist/`, `<name>.pdf` and
-`<name>-screen.pdf` (`npm run pdf` at the root; the
+sets every edition both ways into `dist/`, `<name>.pdf` for screens and
+`<name>-print.pdf` for US Letter (`npm run pdf` at the root; the
 pipeline from `../mdx.mjs`, the figures read from each folder), gives each PDF
 its document properties (title, author, and the subtitle and edition as its
 subject: `buildPdf`'s `info`, appended after Chrome prints, since Chrome writes
@@ -49,7 +49,7 @@ only the title), and writes `dist/catalog.json` (`catalog.ts`), what every
 edition is, which the release publishes beside the PDFs for the sites that
 list the books. A book in parts may also name `volumes` in its book.json:
 some of its parts set as a PDF of their own, `<volume>.pdf` and
-`<volume>-screen.pdf`, under the book's title with the volume's subtitle and
+`<volume>-print.pdf`, under the book's title with the volume's subtitle and
 the title it was once printed under ("Previously published as *Wisdom of
 Tarot*"), which is also in the PDF's properties; links to the book's other
 parts are left as their text (`npm run pdf -- wisdom-of-tarot` sets one
@@ -70,3 +70,6 @@ every machine. Check a render with `pdffonts` (no Type 3, no system font).
 
 Chrome: Google Chrome on macOS, `google-chrome` on PATH elsewhere, or
 `CHROME_BIN`.
+
+The bold Greek face comes from `@fontsource/literata` 5.3.1,
+`literata-greek-700-normal.woff2` (Literata 3.103, see `fonts/Literata-OFL.txt`).

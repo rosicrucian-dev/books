@@ -4,14 +4,14 @@
  *
  *   npm run pdf                         every edition -> dist/<work>-<edition>.pdf
  *                                       (dist/<work>.pdf for a standalone work),
- *                                       and its screen edition beside it,
- *                                       dist/<name>-screen.pdf (book.ts)
+ *                                       and its print edition beside it,
+ *                                       dist/<name>-print.pdf (book.ts)
  *   npm run pdf -- kybalion/1908        one (with its volumes, book.ts)
  *   npm run pdf -- wisdom-of-tarot      one volume alone
  *   npm run pdf -- --html-only          the HTML only (dist/html/), no Chrome
  *
  * An edition with volumes (book.json's `volumes`) also sets each volume,
- * in both formats: dist/<volume>.pdf and dist/<volume>-screen.pdf.
+ * in both formats: dist/<volume>.pdf and dist/<volume>-print.pdf.
  *
  * Every run also writes dist/catalog.json (catalog.ts): what each edition
  * built is, for the sites that list the books.
@@ -26,7 +26,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { basePlugins, loadMdxPlugins } from "../mdx.mjs";
 import { PAGE_FORMATS, bookDocumentHtml, readBook } from "./book.ts";
-import { type CatalogBook, catalogBook } from "./catalog.ts";
+import { type CatalogBook, catalogBook, pdfsOf } from "./catalog.ts";
 import { type PdfInfo, buildPdf, createRenderer } from "./render.ts";
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -115,19 +115,21 @@ async function main() {
     info: PdfInfo,
     volume?: string,
   ) => {
+    const pdfs = pdfsOf(name);
     for (const format of PAGE_FORMATS) {
-      // The print edition keeps the plain name: it is the address every
-      // existing link to a PDF already uses.
-      const file = format === "print" ? name : `${name}-${format}`;
-      const html = path.join(DIST, "html", `${file}.html`);
+      const file = pdfs[format];
+      const html = path.join(DIST, "html", file.replace(/\.pdf$/, ".html"));
       fs.writeFileSync(
         html,
         bookDocumentHtml({ root: BOOKS, work, edition, volume, renderer, revision: rev, date, format }),
       );
       if (!htmlOnly) {
-        buildPdf(html, path.join(DIST, `${file}.pdf`), { outline: true, info });
+        const target = path.join(DIST, file);
+        buildPdf(html, target, { outline: true, info });
+        // Old CDN and rolling-release links keep working without a third render.
+        if (format === "screen") fs.copyFileSync(target, path.join(DIST, `${name}-screen.pdf`));
       }
-      console.log(`${htmlOnly ? "html" : "pdf "} ${file}`);
+      console.log(htmlOnly ? path.basename(html) : file);
     }
   };
   for (const { e, whole, volumes } of jobs) {

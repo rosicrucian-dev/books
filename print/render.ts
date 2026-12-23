@@ -685,6 +685,13 @@ export function fontFaceCss(): string {
   font-weight: 400;
   unicode-range: U+0370-03FF;
 }
+/* A bold Greek heading (e.g. Σ13) otherwise falls back to synthetic bold. */
+@font-face {
+  font-family: "Print Literata";
+  src: url("${f("Literata-Greek-Bold.woff2")}") format("woff2");
+  font-weight: 700;
+  unicode-range: U+0370-03FF;
+}
 /* Polytonic Greek (Greek Extended, e.g. ὕ). */
 @font-face {
   font-family: "Print Literata";

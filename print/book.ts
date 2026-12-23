@@ -289,7 +289,7 @@ const GEOMETRY: Record<PageFormat, PageGeometry> = {
   },
 };
 
-export function bookCss(record: BookRecord, format: PageFormat = "print"): string {
+export function bookCss(record: BookRecord, format: PageFormat = "screen"): string {
   const foot = escapeCss(record.short);
   const page = GEOMETRY[format];
   return `${fontFaceCss()}
@@ -567,7 +567,7 @@ export interface BookDocumentOptions extends BookSource {
    *  the day: for the colophon, when it is printed again. */
   revision: string;
   date: string;
-  /** The page it is set on (PAGE_FORMATS); print by default. */
+  /** The page it is set on (PAGE_FORMATS); screen by default. */
   format?: PageFormat;
 }
 

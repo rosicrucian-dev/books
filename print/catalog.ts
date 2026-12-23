@@ -11,7 +11,7 @@
  * heading in the text, where it has one.
  */
 import * as fs from "node:fs";
-import { type BookRecord, PAGE_FORMATS, PUBLISHED, PUBLISHER, readBook } from "./book.ts";
+import { type BookRecord, PUBLISHED, PUBLISHER, readBook } from "./book.ts";
 
 export interface CatalogEntry {
   label?: string;
@@ -30,14 +30,15 @@ export interface CatalogVolume {
   subtitle: string;
   /** Its parts, by folder. */
   parts: string[];
-  pdfs: Record<string, string>;
+  pdfs: ReturnType<typeof pdfsOf>;
 }
 
 export interface CatalogBook {
   work: string;
   edition: string;
-  /** Each edition's PDF, by page format: <name>.pdf, <name>-screen.pdf. */
-  pdfs: Record<string, string>;
+  /** Stable identifier shared with publication.json and site catalogs. */
+  name: string;
+  pdfs: ReturnType<typeof pdfsOf>;
   title: string;
   subtitle?: string;
   author: string;
@@ -83,14 +84,10 @@ function firstHeading(file: string): string | undefined {
   return match ? plain(match[1]) || undefined : undefined;
 }
 
-/** A PDF's names, by page format: <name>.pdf, <name>-screen.pdf. */
-const pdfsOf = (name: string) =>
-  Object.fromEntries(
-    PAGE_FORMATS.map((format) => [
-      format,
-      `${format === "print" ? name : `${name}-${format}`}.pdf`,
-    ]),
-  );
+/** The screen layout is the public default for books and individual volumes. */
+export function pdfsOf(name: string) {
+  return { screen: `${name}.pdf`, print: `${name}-print.pdf` };
+}
 
 export function catalogBook(
   root: string,
@@ -103,6 +100,7 @@ export function catalogBook(
   return {
     work,
     edition,
+    name,
     pdfs: pdfsOf(name),
     title: curl(r.title),
     subtitle: curlMaybe(r.subtitle),

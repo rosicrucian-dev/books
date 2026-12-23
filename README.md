@@ -36,8 +36,14 @@ edition, refreshes the rolling GitHub release, and uploads the PDFs named in
 `pdf.rosicrucian.dev`. No local `npm run` command is needed for publishing.
 Use `npm run pdf` if you want to inspect the PDFs before pushing.
 
-Adding a book to the website is a separate editorial decision: add its PDF
-filename (without `.pdf`) to `publication.json` and its metadata to the
+A book or volume has one stable `name` in the catalog. Readers get the
+screen layout at `<name>.pdf`. The Letter version remains available at
+`<name>-print.pdf`, and older `<name>-screen.pdf` links serve the same bytes
+as the default. Both layouts are listed in the catalog's `pdfs` object.
+Existing plain links that used to open the Letter version now open the
+screen layout. Tagged releases keep their original files.
+
+To list a book on the website, add its `name` to `publication.json` and its metadata to the
 website's `src/lib/books.ts`. PDFs not listed in `publication.json` are not
 uploaded to the public R2 bucket.
 

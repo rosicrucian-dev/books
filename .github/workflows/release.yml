@@ -61,6 +61,9 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: npm run pdf
 
+      - name: Verify the catalog, page sizes and compatibility links
+        run: node --test print/release.test.ts
+
       - name: Check the fonts
         run: |
           status=0
@@ -104,10 +107,11 @@ jobs:
           test -n "$AWS_SECRET_ACCESS_KEY"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           endpoint="https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          # Each book in both editions (print/book.ts): <slug>.pdf for
-          # printing, <slug>-screen.pdf for screens.
-          while IFS= read -r slug; do
-            for name in "${slug}" "${slug}-screen"; do
+          # Publish every print copy before switching any plain URL.
+          # Keep the older screen links current as well.
+          for suffix in -print -screen ""; do
+            while IFS= read -r slug; do
+              name="${slug}${suffix}"
               file="dist/${name}.pdf"
               test -f "$file"
               aws s3api put-object \
@@ -120,8 +124,8 @@ jobs:
                 --endpoint-url "$endpoint" \
                 --no-cli-pager >/dev/null
               echo "Published ${name}.pdf to R2"
-            done
-          done < <(jq -r '.pdfs[]' publication.json)
+            done < <(jq -r '.pdfs[]' publication.json)
+          done
           # What every edition is (print/catalog.ts), for the sites that
           # list the books: rosicrucian.dev builds its book pages from it.
           aws s3api put-object \
