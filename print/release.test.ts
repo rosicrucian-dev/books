@@ -16,6 +16,20 @@ test("every published identifier maps to one book or volume", () => {
   for (const name of publication.pdfs) assert.ok(names.has(name), name);
 });
 
+test("the collected articles link to the note and eleven texts in printed order", () => {
+  const name = "law-of-chemical-equilibrium";
+  assert.ok(publication.pdfs.includes(name));
+  for (const suffix of ["", "-print"]) {
+    const html = readFileSync(`dist/html/${name}${suffix}.html`, "utf8");
+    const targets = Array.from(html.matchAll(/<a href="#([^"]+)"/g), (m) => m[1]);
+    const ids = Array.from(html.matchAll(/<section [^>]*id="([^"]+)"/g), (m) => m[1]);
+    assert.equal(targets.length, 12);
+    assert.deepEqual(targets, ids.slice(1));
+    const articles = Array.from(html.matchAll(/<h2>Article ([IVX]+) ·/g), (m) => m[1]);
+    assert.deepEqual(articles, "I II III V VI VII VIII IX X XI XII".split(" "));
+  }
+});
+
 function pageSize(file: string) {
   const info = execFileSync("pdfinfo", [`dist/${file}`], {
     encoding: "utf8",

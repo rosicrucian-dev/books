@@ -9,6 +9,7 @@ permission-published texts state their rights separately.
 | `confessio-fraternitatis` | `1887-vaughan-waite` | Vaughan's translation, revised by Waite against the Latin, 1887 |
 | `true-and-invisible-rosicrucian-order` | `1927` | Paul Foster Case's first edition |
 | `true-and-invisible-rosicrucian-order` | `1933` | Third edition, revised and enlarged, by permission of B.O.T.A. See `RIGHTS.md` for the gap in the source numbering |
+| `law-of-chemical-equilibrium` | `collected` | Eleven articles by Paul F. Case, from *New Thought* (1909–1910) and *Advanced Thought* (1922), with a note on the numbering |
 | `secret-doctrine-of-the-tarot` | `1916-word` | Paul Foster Case's first writing on the Tarot, the twelve chapters printed in *The Word*, March 1916 to September 1917, with its figures |
 | `introduction-to-the-study-of-the-tarot` | `1918-azoth` | Case's first complete account of the Tarot, the twelve chapters as first printed in *Azoth*, October 1918 to September 1919 (the 1920 book's text before its preface was added) |
 | `life-power` | `typescript` | Case's notes of his Hotel Astor talks of December 1922, in four parts, from a later typed copy (the first typing is not held) |

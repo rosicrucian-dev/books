@@ -108,6 +108,8 @@ export interface BookRecord {
    *  showing its people still. */
   showOpeningImprint?: boolean;
   note: string;
+  /** First entry is a linked contents table, with issue dates at the right. */
+  printContentsTable?: boolean;
   /** Use paragraph gaps instead of first-line indents in the PDF. */
   printParagraphs?: "spaced";
   /** Indent every numbered prose passage, including the first in a chapter. */
@@ -449,6 +451,37 @@ h1, h2, h3, h4, p {
   border-top: 0.75pt solid #cbc4b4;
   margin: 0.14in 0 0;
 }
+${record.printContentsTable ? `
+/* A linked table of contents, set more lightly than a data table. */
+.contents-table a {
+  color: inherit;
+  text-decoration: none;
+}
+.contents-table table {
+  width: 100%;
+  border: 0;
+  font-size: 10.5pt;
+  line-height: 1.32;
+}
+.contents-table :is(th, td) {
+  border: 0;
+  border-bottom: 0.55pt solid #ded9ce;
+  padding: 0.068in 0.06in;
+  vertical-align: baseline;
+}
+.contents-table :is(th, td:first-child, td:last-child) {
+  white-space: nowrap;
+  color: #6b6456;
+  font-size: 9.5pt;
+}
+.contents-table th {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+}
+.contents-table td em {
+  color: #766f61;
+}
+` : ""}
 /* A part's own page: its title alone, a third of the way down. */
 .part-page {
   break-before: page;
@@ -598,7 +631,8 @@ export function bookDocumentHtml(options: BookDocumentOptions): string {
     part.entries.forEach(({ file, label }, i) => {
       const markdown = fs.readFileSync(file, "utf8");
       const body = renderer.mdxToHtml(markdown, file);
-      const id = part.dir ? `${part.dir}-${i + 1}` : `entry-${i + 1}`;
+      // Without a part, remark-book-links reduces "#{part}-{n}" to "#{n}".
+      const id = part.dir ? `${part.dir}-${i + 1}` : String(i + 1);
       if (part.title) {
         out.push(`<section class="part nested" id="${escapeHtml(id)}">
     <header class="part-masthead">
@@ -620,7 +654,8 @@ ${nest(body)}
       <hr class="rule">
     </header>`
           : "";
-        out.push(`<section class="part"${label ? ` id="${escapeHtml(id)}"` : ""}>
+        const toc = record.printContentsTable && !part.dir && i === 0;
+        out.push(`<section class="part${toc ? " contents-table" : ""}"${label ? ` id="${escapeHtml(id)}"` : ""}>
     ${masthead}
     <div class="book-body">
 ${body}
